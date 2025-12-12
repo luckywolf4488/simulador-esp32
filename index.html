@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador ESP32</title>
+
+<style>
+body {
+  background-color:#0066aa;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+/* Contenedor */
+.container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  justify-items: center;
+  align-items: center;
+  margin-top: 200px;
+}
+
+/* Slider */
+.slider-container {
+  position: absolute;
+  bottom: 400px;
+  width: 100%;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Botón PM */
+.btn-marcha {
+  width: 80px;
+  height: 80px;
+  font-size: 18px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+}
+.btn-marcha:hover { background-color: #218838; }
+
+/* Botón PP */
+.btn-parada {
+  width: 80px;
+  height: 80px;
+  font-size: 18px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-parada:hover { background-color: #c82333; }
+
+/* Interruptores */
+.interruptor-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 35px;
+}
+
+/* INTERRUPTOR 1 ON */
+.btn-interruptor1-on {
+  width: 60px;
+  height: 60px;
+  background-color: black;
+  border-radius: 50%;
+  position: relative;
+  border: none;
+  cursor: pointer;
+}
+.btn-interruptor1-on::before {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 45px;
+  background-color: white;
+  top: 7px;
+  left: 28px;
+  transform: rotate(45deg);
+  transform-origin: center;
+}
+
+/* INTERRUPTOR 1 OFF */
+.btn-interruptor1-off {
+  width: 60px;
+  height: 60px;
+  background-color: black;
+  border-radius: 50%;
+  position: relative;
+  border: none;
+  cursor: pointer;
+}
+.btn-interruptor1-off::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 28px;
+  width: 4px;
+  background-color: white;
+}
+
+/* INTERRUPTOR 2 ON */
+.btn-interruptor2-on {
+  width: 60px;
+  height: 60px;
+  background-color: black;
+  border-radius: 50%;
+  position: relative;
+  border: none;
+  cursor: pointer;
+}
+.btn-interruptor2-on::before {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 45px;
+  background-color: white;
+  top: 7px;
+  left: 28px;
+  transform: rotate(45deg);
+  transform-origin: center;
+}
+
+/* INTERRUPTOR 2 OFF */
+.btn-interruptor2-off {
+  width: 60px;
+  height: 60px;
+  background-color: black;
+  border-radius: 50%;
+  position: relative;
+  border: none;
+  cursor: pointer;
+}
+.btn-interruptor2-off::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 28px;
+  width: 4px;
+  background-color: white;
+}
+
+/* Fondo de imagen */
+body {
+  background-image: url('https://thumbs.dreamstime.com/b/fondo-rob%C3%B3tico-futurista-concepto-de-maquinaria-automatizaci%C3%B3n-tecnolog%C3%ADa-rob%C3%B3tica-revoluci%C3%B3n-industrial-y-artificial-e-186056944.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Simulador</h1>
+<h2>Control de PWM</h2>
+<div> Ajusta el voltaje de salida</div>
+
+<div class="slider-container">
+  <input type="range" min="0" max="8" value="4" id="pwmSlider" onchange="updateVoltage()">
+  <br><span id="voltageValue">4.00V</span>
+  <br><input type="number" id="voltInput" min="0" max="8" step="0.1">
+  <button onclick="sendVoltage()">Enviar Voltaje</button>
+</div>
+
+<script>
+function updateVoltage() {
+  var v = parseFloat(document.getElementById("pwmSlider").value);
+  document.getElementById("voltageValue").innerText = v.toFixed(2) + "V";
+}
+
+function sendVoltage() {
+  var V = parseFloat(document.getElementById('voltInput').value);
+  var pwm = Math.round(
+    -0.005093 * Math.pow(V, 3) +
+     0.3607   * Math.pow(V, 2) +
+    19.9802   * V -
+     0.1119
+  );
+
+  if (pwm < 0) pwm = 0;
+  if (pwm > 255) pwm = 255;
+
+  alert("PWM calculado: " + pwm + "\n(Esta es solo una SIMULACIÓN)");
+
+  document.getElementById("pwmSlider").value = V;
+  document.getElementById("voltageValue").innerText = V.toFixed(2) + "V";
+}
+</script>
+
+
+<div class="container">
+
+  <div class="interruptor-container">
+    <div>PM</div>
+    <div><button class="btn-marcha">PM</button></div>
+    <div>PP</div>
+    <div><button class="btn-parada">PP</button></div>
+
+    <!-- INTERRUPTOR 1 -->
+    <div class="seccion">
+      <h2>Interruptor 1</h2>
+      <br>
+      <button id="i1" class="btn-interruptor1-off" onclick="toggle1()">INT</button>
+    </div>
+
+    <!-- INTERRUPTOR 2 -->
+    <div class="seccion">
+      <h2>Interruptor 2</h2>
+      <br>
+      <button id="i2" class="btn-interruptor2-off" onclick="toggle2()">INT</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let i1 = false;
+let i2 = false;
+
+function toggle1() {
+  i1 = !i1;
+  document.getElementById("i1").className = i1 ? "btn-interruptor1-on" : "btn-interruptor1-off";
+}
+
+function toggle2() {
+  i2 = !i2;
+  document.getElementById("i2").className = i2 ? "btn-interruptor2-on" : "btn-interruptor2-off";
+}
+</script>
+
+</body>
+</html>
